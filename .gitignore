@@ -1,0 +1,5 @@
+data/
+results/*.pt
+results/log.txt
+__pycache__/
+*.pyc
