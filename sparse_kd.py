@@ -9,8 +9,6 @@ from torchvision import datasets
 MEAN, STD = 0.2860, 0.3530  # Fashion-MNIST pixel stats
 
 
-# ---------------- data ----------------
-
 def load_data(root="data", device="cpu", val_size=5000):
     # 55k train / 5k val / 10k test, kept on the device as tensors
     def to_xy(ds):
@@ -45,8 +43,6 @@ def augment(x, pad=2):
     c = j + torch.arange(w, device=x.device).view(1, 1, w)
     return xp[torch.arange(n, device=x.device).view(n, 1, 1), r, c].unsqueeze(1)
 
-
-# ---------------- models ----------------
 
 class TeacherCNN(nn.Module):
     def __init__(self):
@@ -92,8 +88,6 @@ def evaluate(model, x, y, bs=2000):
     return correct / len(y)
 
 
-# ---------------- loss ----------------
-
 def kd_loss(s_logits, t_logits, y, T=4.0, alpha=0.9):
     # alpha * T^2 * KL(teacher || student) + (1 - alpha) * CE
     ce = F.cross_entropy(s_logits, y)
@@ -102,8 +96,6 @@ def kd_loss(s_logits, t_logits, y, T=4.0, alpha=0.9):
     kl = (log_pt.exp() * (log_pt - log_ps)).sum(1).mean()
     return alpha * T * T * kl + (1 - alpha) * ce
 
-
-# ---------------- prox / IHT ----------------
 
 def topk_masks(ws, k):
     # projection onto {||w||_0 <= k}: keep the k largest |w| across all layers
@@ -145,8 +137,6 @@ class FixedMask:
         for w, m in zip(weights(model), self.masks):
             w.mul_(m)
 
-
-# ---------------- solver ----------------
 
 def train(model, data, tlogits, reg=None, epochs=20, lr=0.05, beta=0.9, bs=128, tag="", log=print):
     # accelerated proximal gradient:
